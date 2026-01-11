@@ -1,0 +1,60 @@
+services:
+  postgres:
+    image: postgres
+    container_name: db-postgres-mono
+    ports:
+      - 5432:5432
+    environment:
+      - POSTGRES_PASSWORD=mysecretpassword
+      
+  
+  backend_app:
+    image: monobackend
+    build:
+      context: ./
+      dockerfile: docker/Dockerfile.backend
+      network: host
+    
+    ports:
+      - 8080:8080
+
+    environment:
+      - DATABASE_URL=postgresql://postgres:mysecretpassword@db-postgres-mono:5432/monorepoDocker
+
+    depends_on:
+      - postgres
+
+  frontend:
+    image: dockerfrontend2
+    build:
+      context: ./
+      dockerfile: docker/Dockerfile.frontend
+      network: host
+      args:
+        - DATABASE_URL=postgresql://postgres:postgres@db-postgres-mono:5432/postgres
+    
+    ports:
+      - 3000:3000
+
+    environment:
+      - DATABASE_URL=postgresql://postgres:mysecretpassword@db-postgres-mono:5432/monorepoDocker
+
+    depends_on:
+      - postgres
+
+  websocket:
+    image: monows
+    build:
+      context: ./
+      dockerfile: docker/Dockerfile.websocket
+      network: host
+    
+    ports:
+      - 8081:8081
+
+    environment:
+      - DATABASE_URL=postgresql://postgres:mysecretpassword@db-postgres-mono:5432/monorepoDocker
+
+    depends_on:
+      - postgres
+

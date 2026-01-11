@@ -5,6 +5,10 @@ node_modules
 .pnp
 .pnp.js
 
+
+generated
+packages/db/generated
+
 # Local env files
 .env
 .env.local
